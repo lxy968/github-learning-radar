@@ -136,3 +136,30 @@ function getProgressFile() {
 function toIsoString(value: unknown) {
   return value instanceof Date ? value.toISOString() : new Date(String(value)).toISOString();
 }
+
+// Fetch only this visitor's completed steps in one round trip, independent of card count.
+export async function listCompletedSteps(userId: string, planIds: string[]) {
+  const completed = new Map<string, Map<string, string>>();
+  if (!planIds.length) return completed;
+  const record = (planId: string, stepId: string, updatedAt: string) => {
+    const steps = completed.get(planId) ?? new Map<string, string>();
+    steps.set(stepId, updatedAt);
+    completed.set(planId, steps);
+  };
+  const sql = getSqlClient();
+  if (sql) {
+    const rows = await sql`
+      SELECT plan_id, step_id, client_updated_at FROM learning_progress
+      WHERE user_id = ${userId} AND completed AND plan_id IN ${sql(planIds)}
+    `;
+    for (const row of rows) record(String(row.plan_id), String(row.step_id), toIsoString(row.client_updated_at));
+  } else {
+    const user = (await readLocalStore()).users[userId];
+    for (const planId of planIds) {
+      for (const entry of Object.values(user?.[planId] ?? {})) {
+        if (entry.completed) record(planId, entry.stepId, entry.updatedAt);
+      }
+    }
+  }
+  return completed;
+}

@@ -7,13 +7,13 @@ import {
   FolderSearch2,
   Heart,
   Settings,
-  Sparkles
+  LayoutGrid
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 export const primaryNavItems = [
-  { href: "/", label: "今日推荐", icon: Sparkles, matches: ["/"] },
+  { href: "/", label: "今日推荐", icon: LayoutGrid, matches: ["/"] },
   { href: "/routes", label: "我的学习", icon: FolderSearch2, matches: ["/routes", "/projects"] },
   { href: "/bookmarks", label: "收藏", icon: Heart, matches: ["/bookmarks"] },
   { href: "/settings", label: "设置", icon: Settings, matches: ["/settings"] }
@@ -60,7 +60,7 @@ export function SidebarNav() {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "focus-ring flex min-h-16 flex-col items-center justify-center gap-1 rounded-md px-1 text-[11px] font-medium transition",
-                active ? "text-teal-700" : "text-slate-500 hover:text-slate-800"
+                active ? "text-blue-700" : "text-slate-500 hover:text-slate-800"
               )}
             >
               <item.icon size={19} strokeWidth={active ? 2.4 : 2} />
@@ -82,7 +82,7 @@ export function MobileExploreNav() {
       <summary
         className={cn(
           "focus-ring flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-md px-3 text-sm font-medium [&::-webkit-details-marker]:hidden",
-          active ? "bg-teal-50 text-teal-800" : "text-slate-600 hover:bg-slate-100"
+          active ? "bg-blue-50 text-blue-800" : "text-slate-600 hover:bg-slate-100"
         )}
       >
         <Compass size={16} /> 探索
@@ -97,7 +97,7 @@ export function MobileExploreNav() {
               aria-current={itemActive ? "page" : undefined}
               className={cn(
                 "focus-ring flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-medium",
-                itemActive ? "bg-teal-50 text-teal-800" : "text-slate-600 hover:bg-slate-50"
+                itemActive ? "bg-blue-50 text-blue-800" : "text-slate-600 hover:bg-slate-50"
               )}
             >
               <item.icon size={16} /> {item.label}
@@ -124,8 +124,8 @@ function DesktopNavLink({ item, pathname }: { item: NavItem; pathname: string })
       className={cn(
         "focus-ring flex min-h-10 items-center gap-2.5 rounded-md px-3 text-sm font-medium transition",
         active
-          ? "bg-teal-50 text-teal-800 shadow-sm ring-1 ring-inset ring-teal-100"
-          : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+          ? "bg-slate-100 text-slate-950 border-l-2 border-blue-600"
+          : "border-l-2 border-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-950"
       )}
     >
       <item.icon size={17} />

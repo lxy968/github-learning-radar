@@ -13,7 +13,7 @@ import type { JobRun, RadarRun } from "@/lib/types";
 
 const manualRefreshCooldownMs = 5 * 60 * 1000;
 
-export async function GET(request = new Request("http://localhost/api/radar/refresh")) {
+export async function GET(request: Request) {
   try {
     const runId = new URL(request.url).searchParams.get("runId")?.trim();
     let job: JobRun | null = null;
@@ -66,7 +66,7 @@ export async function GET(request = new Request("http://localhost/api/radar/refr
   }
 }
 
-export async function POST(request = new Request("http://localhost/api/radar/refresh", { method: "POST" })) {
+export async function POST(request: Request) {
   if (isShowcaseMode()) {
     return NextResponse.json(showcaseReadOnlyError, {
       status: 403,

@@ -23,6 +23,9 @@ export function FeedbackControls({ repoId }: { repoId: number }) {
   const storageKey = `learning-radar:${repoId}`;
   const [state, setState] = useState<FeedbackState>(emptyState);
 
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     let ignore = false;
 
@@ -34,10 +37,18 @@ export function FeedbackControls({ repoId }: { repoId: number }) {
         if (ignore) return;
         const next = mapInteraction(data.interaction);
         setState(next);
-        window.localStorage.setItem(storageKey, JSON.stringify(next));
+        remember(storageKey, next);
       } catch {
-        const raw = window.localStorage.getItem(storageKey);
-        if (raw && !ignore) setState({ ...emptyState, ...(JSON.parse(raw) as FeedbackState) });
+        if (ignore) return;
+        try {
+          const raw = window.localStorage.getItem(storageKey);
+          if (raw) setState(mapInteraction(JSON.parse(raw)));
+        } catch {
+          setState(emptyState);
+        }
+        setMessage("暂时无法读取最新状态。");
+      } finally {
+        if (!ignore) setLoading(false);
       }
     }
 
@@ -51,7 +62,7 @@ export function FeedbackControls({ repoId }: { repoId: number }) {
   async function update(eventType: FeedbackEventType, next: Partial<FeedbackState>, value: boolean) {
     const optimistic = { ...state, ...next, pendingEvent: eventType };
     setState(optimistic);
-    window.localStorage.setItem(storageKey, JSON.stringify(optimistic));
+    setMessage("");
 
     try {
       const response = await fetch("/api/feedback", {
@@ -64,9 +75,10 @@ export function FeedbackControls({ repoId }: { repoId: number }) {
       const data = (await response.json()) as { interaction: RepoInteraction };
       const saved = mapInteraction(data.interaction);
       setState(saved);
-      window.localStorage.setItem(storageKey, JSON.stringify(saved));
+      remember(storageKey, saved);
     } catch {
-      setState({ ...optimistic, pendingEvent: null });
+      setState(state);
+      setMessage("未能确认保存，请检查网络后重试。");
     }
   }
 
@@ -74,7 +86,8 @@ export function FeedbackControls({ repoId }: { repoId: number }) {
     <div className="flex flex-wrap gap-2">
       <Button
         variant={state.wantToLearn ? "primary" : "secondary"}
-        disabled={state.pendingEvent !== null}
+        aria-pressed={state.wantToLearn}
+        disabled={loading || state.pendingEvent !== null}
         onClick={() => update("want_to_learn", { wantToLearn: !state.wantToLearn, skipped: false }, !state.wantToLearn)}
       >
         {state.wantToLearn ? <Check size={15} /> : <Zap size={15} />}
@@ -82,7 +95,8 @@ export function FeedbackControls({ repoId }: { repoId: number }) {
       </Button>
       <Button
         variant={state.bookmarked ? "primary" : "secondary"}
-        disabled={state.pendingEvent !== null}
+        aria-pressed={state.bookmarked}
+        disabled={loading || state.pendingEvent !== null}
         onClick={() => update("bookmarked", { bookmarked: !state.bookmarked }, !state.bookmarked)}
       >
         <Bookmark size={15} />
@@ -90,12 +104,14 @@ export function FeedbackControls({ repoId }: { repoId: number }) {
       </Button>
       <Button
         variant={state.skipped ? "danger" : "ghost"}
-        disabled={state.pendingEvent !== null}
+        aria-pressed={state.skipped}
+        disabled={loading || state.pendingEvent !== null}
         onClick={() => update("skipped", { skipped: !state.skipped, wantToLearn: false }, !state.skipped)}
       >
         <ThumbsDown size={15} />
         跳过
       </Button>
+      {message && <p role="status" className="w-full text-xs text-amber-800">{message}</p>}
     </div>
   );
 }
@@ -107,4 +123,13 @@ function mapInteraction(interaction: RepoInteraction): FeedbackState {
     skipped: interaction.skipped,
     pendingEvent: null
   };
+}
+
+
+function remember(key: string, state: FeedbackState) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(state));
+  } catch {
+    // Storage may be disabled. The confirmed server response is still valid.
+  }
 }

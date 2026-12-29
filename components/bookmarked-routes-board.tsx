@@ -50,7 +50,7 @@ export function BookmarkedRoutesBoard({
         </p>
         <Link
           href="/"
-          className="focus-ring mt-5 inline-flex h-9 items-center justify-center rounded-md border border-teal-700 bg-teal-700 px-3 text-sm font-medium text-white transition hover:border-teal-800 hover:bg-teal-800"
+          className="focus-ring mt-5 inline-flex h-9 items-center justify-center rounded-md border border-slate-900 bg-slate-900 px-3 text-sm font-medium text-white transition hover:border-slate-700 hover:bg-slate-700"
         >
           去今日雷达收藏项目
         </Link>
@@ -92,7 +92,7 @@ export function BookmarkedRoutesBoard({
 
                 <div>
                   <h2 className="text-base font-semibold text-slate-950">
-                    <Link href={`/projects/${owner}/${repo}`} className="hover:text-teal-700">
+                    <Link href={`/projects/${owner}/${repo}`} className="hover:text-blue-700">
                       {item.repo.fullName}
                     </Link>
                   </h2>
@@ -111,7 +111,7 @@ export function BookmarkedRoutesBoard({
                     <span>按完成度排行</span>
                   </div>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
-                    <div className="h-full rounded-full bg-teal-600 transition-all" style={{ width: `${percent}%` }} />
+                    <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${percent}%` }} />
                   </div>
                 </div>
 
@@ -122,7 +122,7 @@ export function BookmarkedRoutesBoard({
                   <span className="inline-flex items-center gap-1">
                     <GitFork size={15} /> {formatNumber(item.repo.forks)}
                   </span>
-                  <Link href={`/projects/${owner}/${repo}`} className="font-medium text-teal-700 hover:text-teal-800">
+                  <Link href={`/projects/${owner}/${repo}`} className="font-medium text-blue-700 hover:text-blue-800">
                     查看项目详情
                   </Link>
                 </div>
@@ -130,7 +130,7 @@ export function BookmarkedRoutesBoard({
 
               <div className="mt-5 rounded-md bg-slate-50 p-4">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-teal-50 text-teal-700">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-700">
                     <Sparkles size={17} />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -150,7 +150,7 @@ export function BookmarkedRoutesBoard({
                     </p>
                     <Link
                       href={learningPlanHref}
-                      className="focus-ring mt-3 inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:text-teal-800"
+                      className="focus-ring mt-3 inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:text-blue-800"
                     >
                       {progress.plan ? "继续学习" : showcaseMode ? "查看方案状态" : "去生成"}
                       <ArrowRight size={14} />

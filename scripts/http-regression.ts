@@ -16,8 +16,8 @@ async function main() {
   assert.match(home.cookie, /HttpOnly/i);
   assert.match(home.cookie, /SameSite=lax/i);
   assertContains(home.html, [
-    "GitHub 学习雷达演示推荐",
-    "当前是用于体验流程的内置种子快照，不代表当天热度",
+    "推荐项目",
+    "内置演示快照，数据不代表当天热度",
     "aria-label=\"主导航\"",
     "aria-label=\"移动端主导航\"",
     "href=\"#main-content\"",
@@ -170,6 +170,12 @@ async function main() {
       })
     });
     assert.equal(progressUpdate.status, 200);
+
+    assert.ok(home.html.includes("开始学习") && !home.html.includes("继续学习"));
+    const returningHome = await get("/", home.cookiePair);
+    assertContains(returningHome.html, ["继续学习", "?duration=3#study-progress"]);
+    const independentHome = await get("/");
+    assert.ok(!independentHome.html.includes("?duration=3#study-progress"));
 
     const repeatedPlansResponse = await fetch(
       `${baseUrl}/api/study-plans?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}`,

@@ -1,3 +1,4 @@
+import type { StudyResume } from "@/lib/resume-study";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Clock3, GitFork, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -9,27 +10,30 @@ import type { RadarRecommendation } from "@/lib/types";
 
 export function RecommendationCard({
   item,
-  hasStudyPlan = false,
+  resume,
+  previewOnly = false,
   rankingLabel = "今日"
 }: {
   item: RadarRecommendation;
-  hasStudyPlan?: boolean;
+  resume?: StudyResume;
+  previewOnly?: boolean;
   rankingLabel?: "今日" | "演示";
 }) {
   const { repo, score, analysis, rank } = item;
   const [owner, name] = repo.fullName.split("/");
   const projectHref = `/projects/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
-  const learningHref = `${projectHref}/learning-plan`;
+  const learningHref = `${projectHref}/learning-plan${resume ? `?duration=${resume.duration}#study-progress` : ""}`;
+  const action = resume ? (resume.completed === resume.total ? "复习方案" : "继续学习") : "开始学习";
   const coreFeatures = analysis.miniCloneScope.coreFeatures.slice(0, 3);
   const learningReasons = (analysis.whyLearn.length > 0 ? analysis.whyLearn : score.reasons).slice(0, 2);
   const fullReasons = Array.from(new Set([...analysis.whyLearn, ...score.reasons]));
 
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-6">
+    <article className="radar-repo-card min-w-0 rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="green">{rankingLabel} #{rank}</Badge>
+            <span className="mr-1 font-mono text-xs font-semibold tabular-nums text-slate-500">{rankingLabel} #{String(rank).padStart(2, "0")}</span>
             <Badge tone={analysis.difficulty === "advanced" ? "amber" : "blue"}>
               {difficultyLabel(analysis.difficulty)}
             </Badge>
@@ -44,14 +48,15 @@ export function RecommendationCard({
               </Badge>
             ) : null}
           </div>
-          <h2 className="mt-3 text-lg font-semibold tracking-tight text-slate-950 sm:text-xl">
-            <Link href={projectHref} className="hover:text-teal-700">
-              {repo.fullName}
+          <h2 className="radar-repo-title mt-3 text-lg font-semibold tracking-tight text-slate-950 sm:text-xl">
+            <Link href={projectHref} className="hover:text-blue-700">
+              <span className="font-normal text-slate-500">{owner}/</span><span>{name}</span>
             </Link>
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">{projectSummary(item)}</p>
         </div>
-        <div className="flex shrink-0 items-center gap-4 text-xs font-medium text-slate-500 sm:pt-1">
+        <div className="flex shrink-0 flex-wrap items-center gap-4 text-xs font-medium text-slate-500 sm:pt-1">
+          <span className="inline-flex items-baseline gap-1 border-r border-slate-200 pr-4"><strong className="text-xl font-semibold tabular-nums text-slate-950">{score.finalScore}</strong><span>雷达分</span></span>
           <span className="inline-flex items-center gap-1.5" aria-label={`${formatNumber(repo.stars)} 个 Star`}>
             <Star size={14} aria-hidden="true" /> {formatNumber(repo.stars)}
           </span>
@@ -61,20 +66,52 @@ export function RecommendationCard({
         </div>
       </div>
 
-      <div className="mt-5 grid gap-3 md:grid-cols-2">
-        <section className="rounded-lg bg-teal-50/80 p-4">
-          <div className="text-xs font-semibold text-teal-700">为什么推荐</div>
-          <ul className="mt-2 grid gap-2 text-sm leading-6 text-teal-950">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1 sm:gap-2">
+          {!previewOnly && <Link
+            href={learningHref}
+            className="focus-ring inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-slate-900 bg-slate-900 px-3 text-sm font-semibold !text-white transition hover:border-slate-700 hover:bg-slate-700 hover:!text-white"
+          >
+            {action}
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>}
+          <Link
+            href={projectHref}
+            className="focus-ring inline-flex min-h-10 items-center justify-center rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+          >
+            {previewOnly ? "查看项目拆解" : "项目详情"}
+          </Link>
+          <a
+            href={repo.url}
+            target="_blank"
+            rel="noreferrer"
+            className="focus-ring inline-flex min-h-10 items-center justify-center gap-1 px-1 text-sm font-medium text-slate-500 transition hover:text-slate-800"
+          >
+            GitHub <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </div>
+        {resume && (
+          <span className="inline-flex items-center gap-2 text-xs font-medium tabular-nums text-blue-700">
+            <progress className="study-meter h-1.5 w-16 overflow-hidden rounded-full" value={resume.completed} max={resume.total} aria-label="已完成步骤" />
+            {resume.duration} 天 · 已完成 {resume.completed}/{resume.total} 步
+          </span>
+        )}
+      </div>
+
+      <div className="mt-4 grid gap-4 border-t border-slate-100 pt-4 md:grid-cols-2">
+        <section className="border-l-2 border-blue-500 py-1 pl-4 pr-2">
+          <div className="text-xs font-semibold text-blue-700">为什么推荐</div>
+          <ul className="mt-2 grid gap-2 text-sm leading-6 text-slate-700">
             {learningReasons.map((reason) => (
               <li key={reason} className="flex gap-2">
-                <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600" />
+                <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" />
                 <span>{reason}</span>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+        <section className="border-l border-slate-200 py-1 pl-4 pr-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-xs font-semibold text-slate-500">Mini 复刻重点</div>
             <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
@@ -85,7 +122,7 @@ export function RecommendationCard({
           {coreFeatures.length > 0 ? (
             <div className="mt-3 flex flex-wrap gap-2">
               {coreFeatures.map((feature) => (
-                <Badge key={feature} tone="blue">
+                <Badge key={feature}>
                   {feature}
                 </Badge>
               ))}
@@ -94,30 +131,7 @@ export function RecommendationCard({
         </section>
       </div>
 
-      <div className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href={learningHref}
-            className="focus-ring inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-teal-700 bg-teal-700 px-4 text-sm font-semibold !text-white transition hover:border-teal-800 hover:bg-teal-800 hover:!text-white"
-          >
-            {hasStudyPlan ? "继续学习" : "开始学习"}
-            <ArrowRight size={15} aria-hidden="true" />
-          </Link>
-          <Link
-            href={projectHref}
-            className="focus-ring inline-flex min-h-10 items-center justify-center rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-          >
-            项目详情
-          </Link>
-          <a
-            href={repo.url}
-            target="_blank"
-            rel="noreferrer"
-            className="focus-ring inline-flex min-h-10 items-center justify-center gap-1.5 px-2 text-sm font-medium text-slate-500 transition hover:text-slate-800"
-          >
-            GitHub <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
-        </div>
+      <div className="mt-4 border-t border-slate-100 pt-3">
         <FeedbackControls repoId={repo.id} />
       </div>
 

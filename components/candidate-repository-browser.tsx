@@ -79,7 +79,7 @@ export function CandidateRepositoryBrowser({
             <option value="recent">最近更新优先</option>
             <option value="name">仓库名称排序</option>
           </select>
-          <button className="focus-ring h-10 rounded-md bg-teal-700 px-4 text-sm font-medium text-white hover:bg-teal-800">
+          <button className="focus-ring h-10 rounded-md bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-700">
             应用筛选
           </button>
         </form>
@@ -124,7 +124,7 @@ export function CandidateRepositoryBrowser({
               <span>{rootSignalSummary(item)}</span>
               <Link
                 href={`/candidates/${encodeURIComponent(item.owner)}/${encodeURIComponent(item.name)}`}
-                className="font-medium text-teal-700 hover:text-teal-800"
+                className="font-medium text-blue-700 hover:text-blue-800"
               >
                 查看候选详情
               </Link>

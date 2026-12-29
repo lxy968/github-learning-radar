@@ -47,7 +47,7 @@ export default async function HistoryPage() {
                 {run.recommendations.slice(0, 5).map((item) => (
                   <div key={item.repo.id} className="flex items-center justify-between rounded-md bg-slate-50 px-3 py-2">
                     <span>{item.repo.fullName}</span>
-                    <span className="font-medium text-teal-700">{item.score.finalScore}</span>
+                    <span className="font-medium text-blue-700">{item.score.finalScore}</span>
                   </div>
                 ))}
               </div>
@@ -65,7 +65,7 @@ export default async function HistoryPage() {
               {seedItems.slice(0, 5).map((item) => (
                 <div key={item.repo.id} className="flex items-center justify-between rounded-md bg-slate-50 px-3 py-2">
                   <span>{item.repo.fullName}</span>
-                  <span className="font-medium text-teal-700">{item.score.finalScore}</span>
+                  <span className="font-medium text-blue-700">{item.score.finalScore}</span>
                 </div>
               ))}
             </div>

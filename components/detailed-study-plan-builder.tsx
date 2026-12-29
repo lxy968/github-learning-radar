@@ -3,6 +3,7 @@
 import { Check, ChevronDown, Clipboard, Clock3, FileCode2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { StudyText } from "@/components/study-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
@@ -194,7 +195,7 @@ export function DetailedStudyPlanBuilder({
           <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-6 text-center">
             <h3 className="text-sm font-semibold text-slate-950">该项目的公开演示方案正在准备中</h3>
             <p className="mt-2 text-sm leading-6 text-slate-600">你可以先查看其他推荐项目；公开站不会为了补齐内容而现场调用模型。</p>
-            <Link href="/#today-recommendations" className="focus-ring mt-4 inline-flex rounded-md text-sm font-medium text-teal-700">
+            <Link href="/#today-recommendations" className="focus-ring mt-4 inline-flex rounded-md text-sm font-medium text-blue-700">
               返回今日推荐
             </Link>
           </div>
@@ -224,13 +225,14 @@ export function DetailedStudyPlanBuilder({
 
       {selectedPlan ? (
         <DetailedPlanChecklist
+          key={selectedPlan.id}
           plan={selectedPlan}
           generationActive={activeJob?.duration === selectedPlan.duration}
           showcaseMode={showcaseMode}
         />
       ) : showcaseMode ? null : (
         <Panel className="p-8 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-teal-50 text-teal-700">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-blue-50 text-blue-700">
             <Sparkles size={20} />
           </div>
           <h2 className="mt-4 text-base font-semibold text-slate-950">还没有 {selectedDuration} 天详细方案</h2>
@@ -287,7 +289,7 @@ function StudyPlanOptionCard({
         : "未生成";
 
   return (
-    <article className={cn("rounded-lg border p-4", selected ? "border-teal-500 bg-teal-50/60" : "border-slate-200 bg-white")}>
+    <article className={cn("rounded-lg border p-4", selected ? "border-blue-500 bg-blue-50/60" : "border-slate-200 bg-white")}>
       <button type="button" className="focus-ring w-full rounded-md text-left" onClick={onSelect}>
         <div className="flex items-center justify-between gap-3">
           <span className="text-base font-semibold text-slate-950">{option.label}</span>
@@ -304,7 +306,7 @@ function StudyPlanOptionCard({
           <span>{progressCompleted}/{option.duration} 天</span>
         </div>
         <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
-          <div className="h-full rounded-full bg-teal-600 transition-all" style={{ width: `${progressPercent}%` }} />
+          <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${progressPercent}%` }} />
         </div>
       </div> : null}
 
@@ -476,18 +478,19 @@ function DetailedPlanChecklist({
         ) : null}
       </Panel>
 
-      <Panel className="sticky top-16 z-20 border-teal-100 bg-white/95 p-4 shadow-md backdrop-blur lg:top-0">
+      <div id="study-progress" className="scroll-mt-16 lg:scroll-mt-0" />
+      <Panel className="sticky top-16 z-20 border-blue-100 bg-white/95 p-4 shadow-md backdrop-blur lg:top-0">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-3 text-xs font-medium text-slate-500">
-              <span>总进度 {completedCount}/{steps.length}</span>
+              <span>{plan.duration} 天方案 · 总进度 {completedCount}/{steps.length}</span>
               <span>{percent}%</span>
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label="学习方案总进度">
-              <div className="h-full rounded-full bg-teal-600 transition-all" style={{ width: `${percent}%` }} />
+              <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${percent}%` }} />
             </div>
             <div className="mt-3 flex items-start gap-2">
-              <span className="mt-0.5 rounded-md bg-teal-50 px-2 py-1 text-xs font-semibold text-teal-700">
+              <span className="mt-0.5 rounded-md bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700">
                 {current ? `Day ${current.day.day}` : "已完成"}
               </span>
               <div className="min-w-0">
@@ -503,7 +506,7 @@ function DetailedPlanChecklist({
               className="min-h-11 px-4"
               variant="primary"
               onClick={completeCurrentAndContinue}
-              disabled={!current}
+              disabled={!current || syncState === "loading"}
             >
               <Check size={16} />
               {current ? (next ? "完成并进入下一步" : "完成最后一步") : "方案已完成"}
@@ -523,7 +526,7 @@ function DetailedPlanChecklist({
           const dayComplete = dayDone === day.steps.length;
 
           return (
-            <Panel key={`day-${day.day}`} className={cn("overflow-hidden p-0", currentDay && "border-teal-200")}>
+            <Panel key={`day-${day.day}`} className={cn("overflow-hidden p-0", currentDay && "border-blue-200")}>
               <button
                 type="button"
                 aria-expanded={expanded}
@@ -533,7 +536,7 @@ function DetailedPlanChecklist({
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-teal-700">Day {day.day}</span>
+                    <span className="text-xs font-semibold uppercase tracking-wide text-blue-700">Day {day.day}</span>
                     {currentDay ? <Badge tone="blue">当前</Badge> : dayComplete ? <Badge tone="green">已完成</Badge> : null}
                   </div>
                   <h2 className="mt-1 text-base font-semibold text-slate-950">{day.goal}</h2>
@@ -548,8 +551,8 @@ function DetailedPlanChecklist({
               </button>
 
               {expanded ? (
-                <div id={`day-panel-${day.day}`} className="border-t border-slate-100 px-5 pb-5 pt-4">
-                  <p className="mb-4 rounded-md bg-slate-50 px-3 py-2 text-sm leading-6 text-slate-600">
+                <div id={`day-panel-${day.day}`} className="border-t border-slate-100 px-3 pb-5 pt-4 sm:px-5">
+                  <p className="mb-4 rounded-md bg-slate-50 px-3 py-2 text-sm leading-6 text-slate-600 [overflow-wrap:anywhere]">
                     完成结果：{day.outcome}
                   </p>
                   <div className="grid gap-4">
@@ -560,6 +563,7 @@ function DetailedPlanChecklist({
                         index={index}
                         done={Boolean(completed[step.id])}
                         current={current?.step.id === step.id}
+                        loading={syncState === "loading"}
                         onToggle={() => toggleStep(step.id)}
                       />
                     ))}
@@ -592,32 +596,36 @@ function DetailedStepCard({
   index,
   done,
   current,
+  loading,
   onToggle
 }: {
   step: DetailedStudyStep;
   index: number;
   done: boolean;
   current: boolean;
+  loading: boolean;
   onToggle: () => void;
 }) {
+  const [review, setReview] = useState(false);
   return (
     <article
       id={`step-${step.id}`}
       className={cn(
-        "scroll-mt-48 rounded-lg border p-4 transition",
-        done ? "border-teal-200 bg-teal-50" : "border-slate-200 bg-white",
-        current && !done && "border-teal-400 ring-2 ring-teal-100"
+        "min-w-0 scroll-mt-80 rounded-lg border p-3 [overflow-wrap:anywhere] transition sm:p-4 lg:scroll-mt-40",
+        done ? "border-blue-200 bg-blue-50" : "border-slate-200 bg-white",
+        current && !done && "border-blue-400 ring-2 ring-blue-100"
       )}
     >
       <div className="flex items-start gap-3">
         <button
           type="button"
+          disabled={loading}
           aria-pressed={done}
           aria-label={`${done ? "取消完成" : "标记完成"}：${step.title}`}
           onClick={onToggle}
           className={cn(
             "focus-ring -ml-1 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition",
-            done ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white text-transparent"
+            done ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-transparent"
           )}
         >
           <Check size={18} />
@@ -628,25 +636,35 @@ function DetailedStepCard({
             <div>
               <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
                 步骤 {index + 1}
-                {current && !done ? <span className="text-teal-700">· 当前任务</span> : null}
+                {current && !done ? <span className="text-blue-700">· 当前任务</span> : null}
               </div>
-              <h3 className={cn("mt-1 text-sm font-semibold", done ? "text-teal-950" : "text-slate-950")}>{step.title}</h3>
+              <h3 className={cn("mt-1 text-sm font-semibold", done ? "text-blue-950" : "text-slate-950")}>{step.title}</h3>
             </div>
             <span className="inline-flex shrink-0 items-center gap-1 text-xs text-slate-500">
               <Clock3 size={13} /> 约 {step.estimatedMinutes} 分钟
             </span>
           </div>
 
+          {done && (
+            <button type="button" className="focus-ring mt-1 min-h-8 rounded text-xs font-medium text-blue-700"
+              aria-expanded={review} onClick={() => setReview(!review)}>
+              {review ? "收起步骤" : "回看已完成的步骤"}
+            </button>
+          )}
+        </div>
+      </div>
+      {(!done || review) && (
+        <div className="min-w-0 sm:ml-14">
           <p className="mt-2 text-sm leading-6 text-slate-600">目的：{step.purpose}</p>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            <div>
+          <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.45fr)]">
+            <div className="min-w-0">
               <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">具体操作</h4>
               <ol className="mt-2 grid gap-2 text-sm leading-6 text-slate-700">
                 {step.actions.map((action, actionIndex) => (
                   <li key={`action-${actionIndex}-${action}`} className="flex gap-2">
-                    <span className="font-semibold text-teal-700">{actionIndex + 1}.</span>
-                    <span>{action}</span>
+                    <span className="font-semibold text-blue-700">{actionIndex + 1}.</span>
+                    <div className="min-w-0 flex-1"><StudyText text={action} /></div>
                   </li>
                 ))}
               </ol>
@@ -671,15 +689,15 @@ function DetailedStepCard({
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="rounded-md bg-emerald-50 px-3 py-2 text-sm leading-6 text-emerald-900">
               <span className="font-semibold">完成标准：</span>
-              {step.verification}
+              <StudyText text={step.verification} />
             </div>
             <div className="rounded-md bg-blue-50 px-3 py-2 text-sm leading-6 text-blue-900">
               <span className="font-semibold">交付物：</span>
-              {step.deliverable}
+              <StudyText text={step.deliverable} />
             </div>
           </div>
         </div>
-      </div>
+      )}
     </article>
   );
 }

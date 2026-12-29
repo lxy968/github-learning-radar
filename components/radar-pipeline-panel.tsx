@@ -25,7 +25,7 @@ export function RadarPipelinePanel({ candidateCount, source }: { candidateCount:
       <div className="mt-4 grid gap-3 lg:grid-cols-4">
         {stages.map(([step, title, description]) => (
           <div key={step} className="rounded-md border border-slate-200 bg-slate-50 p-3">
-            <div className="text-xs font-semibold text-teal-700">阶段 {step}</div>
+            <div className="text-xs font-semibold text-blue-700">阶段 {step}</div>
             <div className="mt-1 text-sm font-semibold text-slate-900">{title}</div>
             <p className="mt-2 text-xs leading-5 text-slate-600">{description}</p>
           </div>
