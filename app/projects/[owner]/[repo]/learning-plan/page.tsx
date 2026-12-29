@@ -14,8 +14,9 @@ import { showcaseProfile } from "@/lib/showcase-content";
 export const dynamic = "force-dynamic";
 
 export default async function DetailedLearningPlanPage({
-  params
+  params, searchParams
 }: {
+  searchParams: Promise<{ duration?: string | string[] }>;
   params: Promise<{ owner: string; repo: string }>;
 }) {
   const { owner, repo } = await params;
@@ -27,6 +28,8 @@ export default async function DetailedLearningPlanPage({
   if (!recommendation) notFound();
 
   const plans = await listCurrentDetailedStudyPlans([recommendation], preference);
+  const { duration } = await searchParams;
+  const selected = plans.find((plan) => String(plan.duration) === duration);
   const projectHref = currentRecommendation
     ? `/projects/${encodeURIComponent(recommendation.repo.owner)}/${encodeURIComponent(recommendation.repo.name)}`
     : `/candidates/${encodeURIComponent(recommendation.repo.owner)}/${encodeURIComponent(recommendation.repo.name)}`;
@@ -54,7 +57,7 @@ export default async function DetailedLearningPlanPage({
               href={recommendation.repo.url}
               target="_blank"
               rel="noreferrer"
-              className="focus-ring inline-flex h-9 items-center gap-2 rounded-md bg-teal-700 px-3 text-sm font-medium text-white hover:bg-teal-800"
+              className="focus-ring inline-flex h-9 items-center gap-2 rounded-md bg-slate-900 px-3 text-sm font-medium text-white hover:bg-slate-700"
             >
               <ArrowUpRight size={15} />
               GitHub
@@ -72,7 +75,8 @@ export default async function DetailedLearningPlanPage({
           cloneGoal={recommendation.analysis.miniCloneScope.goal}
           learnerLevel={deploymentMode === "showcase" ? showcaseProfile.level : preference.level}
           learnerGoal={deploymentMode === "showcase" ? showcaseProfile.goal : preference.goal}
-          initialPlans={plans}
+          key={selected?.id ?? "default"}
+          initialPlans={selected ? [selected, ...plans.filter((plan) => plan !== selected)] : plans}
           showcaseMode={deploymentMode === "showcase"}
         />
       </div>
