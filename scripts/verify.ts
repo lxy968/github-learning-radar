@@ -1,3 +1,4 @@
+import { StudyText } from "../components/study-text";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createElement } from "react";
@@ -760,7 +761,7 @@ function verifyRecommendationCardHierarchy() {
   const item = getRecommendations(defaultPreference)[0];
   const startMarkup = renderToStaticMarkup(createElement(RecommendationCard, { item }));
   const continueMarkup = renderToStaticMarkup(
-    createElement(RecommendationCard, { item, hasStudyPlan: true })
+    createElement(RecommendationCard, { item, resume: { duration: 7, completed: 2, total: 10, updatedAt: "2026-01-01" } })
   );
   const tracedMarkup = renderToStaticMarkup(
     createElement(RecommendationCard, {
@@ -776,6 +777,14 @@ function verifyRecommendationCardHierarchy() {
 
   assert.ok(startMarkup.includes("开始学习"));
   assert.ok(continueMarkup.includes("继续学习"));
+  assert.ok(continueMarkup.includes("?duration=7#study-progress"));
+  assert.ok(!startMarkup.includes("继续学习"));
+  const preview = renderToStaticMarkup(createElement(RecommendationCard, { item, previewOnly: true }));
+  assert.ok(!preview.includes("/learning-plan") && preview.includes("查看项目拆解"));
+  const review = renderToStaticMarkup(createElement(RecommendationCard, {
+    item, resume: { duration: 3, completed: 5, total: 5, updatedAt: "2026-01-01" }
+  }));
+  assert.ok(review.includes("复习方案"));
   assert.ok(startMarkup.includes("为什么推荐"));
   assert.ok(startMarkup.includes("Mini 复刻重点"));
   assert.ok(startMarkup.includes("查看 README 摘录、完整推荐依据与评分"));
@@ -1703,6 +1712,11 @@ async function verifyStudyPlanBackgroundJobs() {
 }
 
 async function verifyDetailedPlanFocusMode() {
+  const example = "运行 `main.py`\n```python\nif True:\n    print(1)\n```\n<script>bad()</script>";
+  const codeMarkup = renderToStaticMarkup(createElement(StudyText, { text: example }));
+  assert.ok(codeMarkup.includes("if True:\n    print(1)"));
+  assert.ok(codeMarkup.includes("复制代码") && codeMarkup.includes("main.py</code>"));
+  assert.ok(!codeMarkup.includes("<script>") && codeMarkup.includes("&lt;script&gt;"));
   const recommendation = getRecommendations(defaultPreference)[0];
   const plan = createRuleBasedDetailedStudyPlan(recommendation, 3);
   const markup = renderToStaticMarkup(
@@ -2041,7 +2055,7 @@ async function verifyManualRefreshRequiresGithubToken() {
 
   try {
     const { POST: refreshRadar } = await import("../app/api/radar/refresh/route");
-    const response = await refreshRadar();
+    const response = await refreshRadar(new Request("http://localhost/api/radar/refresh", { method: "POST" }));
     const payload = (await response.json()) as { status?: string; code?: string };
 
     assert.equal(response.status, 503);
@@ -2055,7 +2069,7 @@ async function verifyManualRefreshRequiresGithubToken() {
 
 async function verifyRefreshStatusEndpoint() {
   const { GET: getRefreshStatus } = await import("../app/api/radar/refresh/route");
-  const response = await getRefreshStatus();
+  const response = await getRefreshStatus(new Request("http://localhost/api/radar/refresh"));
   const payload = (await response.json()) as { status?: string; job?: unknown };
 
   assert.equal(response.status, 200);
@@ -2113,7 +2127,7 @@ async function verifyShowcaseCostFirewall() {
     assert.equal(cancelResponse.status, 403);
 
     const { POST: refreshRadar } = await import("../app/api/radar/refresh/route");
-    const refreshResponse = await refreshRadar();
+    const refreshResponse = await refreshRadar(new Request("http://localhost/api/radar/refresh", { method: "POST" }));
     assert.equal(refreshResponse.status, 403);
     assert.equal((await refreshResponse.json() as { code?: string }).code, "showcase_read_only");
 
@@ -2663,7 +2677,7 @@ async function verifyPersistentJobRuns() {
     process.env.RADAR_DISABLE_LOCAL_JOB_AUTOSTART = "1";
     try {
       const refreshRoute = await import("../app/api/radar/refresh/route");
-      const enqueueResponse = await refreshRoute.POST();
+      const enqueueResponse = await refreshRoute.POST(new Request("http://localhost/api/radar/refresh", { method: "POST" }));
       const enqueuePayload = (await enqueueResponse.json()) as {
         status?: string;
         runId?: string;
