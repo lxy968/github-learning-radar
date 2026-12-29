@@ -1,3 +1,5 @@
+import { getDeploymentMode } from "@/lib/deployment-mode";
+import { getStudyResumes } from "@/lib/resume-study";
 import { Bookmark } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/page-header";
@@ -12,12 +14,14 @@ import { getUserPreference } from "@/lib/preferences";
 export const dynamic = "force-dynamic";
 
 export default async function BookmarksPage() {
+  const deploymentMode = getDeploymentMode();
   const userId = await getCurrentAnonymousUserId();
   const [bookmarks, preference] = await Promise.all([
     listBookmarkedRecommendations(userId),
     getUserPreference(userId)
   ]);
   const plans = await listCurrentDetailedStudyPlans(bookmarks, preference);
+  const resumes = await getStudyResumes(userId, plans);
   const planRepoIds = new Set(plans.map((plan) => plan.repoId));
 
   return (
@@ -30,7 +34,8 @@ export default async function BookmarksPage() {
       <div className="grid gap-4 px-5 py-5 lg:px-8">
         {bookmarks.length > 0 ? (
           bookmarks.map((item) => (
-            <RecommendationCard key={item.repo.id} item={item} hasStudyPlan={planRepoIds.has(item.repo.id)} />
+            <RecommendationCard key={item.repo.id} item={item} resume={resumes.get(item.repo.id)}
+              previewOnly={deploymentMode === "showcase" && !planRepoIds.has(item.repo.id)} />
           ))
         ) : (
           <Panel className="p-8 text-center">
