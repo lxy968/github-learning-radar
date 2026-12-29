@@ -53,7 +53,7 @@ export default async function ProjectPage({
               href={snapshot.url}
               target="_blank"
               rel="noreferrer"
-              className="focus-ring inline-flex h-9 items-center gap-2 rounded-md bg-teal-700 px-3 text-sm font-medium text-white hover:bg-teal-800"
+              className="focus-ring inline-flex h-9 items-center gap-2 rounded-md bg-slate-900 px-3 text-sm font-medium text-white hover:bg-slate-700"
             >
               <ArrowUpRight size={15} aria-hidden="true" />
               GitHub
@@ -122,7 +122,7 @@ export default async function ProjectPage({
           <Panel className="p-5">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-2xl">
-                <div className="flex items-center gap-2 text-teal-700">
+                <div className="flex items-center gap-2 text-blue-700">
                   <Sparkles size={17} aria-hidden="true" />
                   <span className="text-xs font-semibold uppercase tracking-wide">{showcaseMode ? "公开预置体验" : "按需生成"}</span>
                 </div>
@@ -137,7 +137,7 @@ export default async function ProjectPage({
               </div>
               <Link
                 href={learningPlanHref}
-                className="focus-ring inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-teal-700 bg-teal-700 px-4 text-sm font-medium text-white transition hover:border-teal-800 hover:bg-teal-800"
+                className="focus-ring inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-slate-900 bg-slate-900 px-4 text-sm font-medium text-white transition hover:border-slate-700 hover:bg-slate-700"
               >
                 {showcaseMode ? "查看预置学习方案" : "生成具体学习方案"}
                 <ArrowRight size={16} aria-hidden="true" />
@@ -220,7 +220,7 @@ function Metric({
 }) {
   return (
     <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
-      <Icon size={16} className="text-teal-700" aria-hidden="true" />
+      <Icon size={16} className="text-blue-700" aria-hidden="true" />
       <div className="mt-2 text-lg font-semibold text-slate-950">{value}</div>
       <div className="text-xs text-slate-500">{label}</div>
     </div>
