@@ -102,7 +102,7 @@ export function LearningPlanSection({
             key={option.key}
             className={cn(
               "focus-ring h-9 rounded-md text-sm font-medium text-slate-600 transition",
-              activeKey === option.key && "bg-white text-teal-700 shadow-sm"
+              activeKey === option.key && "bg-white text-blue-700 shadow-sm"
             )}
             onClick={() => setActiveKey(option.key)}
             type="button"
@@ -124,10 +124,10 @@ export function LearningPlanSection({
           <article key={day.day} className="rounded-md border border-slate-200 bg-white p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="text-xs font-semibold uppercase text-teal-700">Day {day.day}</div>
+                <div className="text-xs font-semibold uppercase text-blue-700">Day {day.day}</div>
                 <h3 className="mt-1 text-sm font-semibold leading-6 text-slate-950">{day.goal}</h3>
               </div>
-              <div className="rounded-md bg-teal-50 px-2 py-1 text-xs font-medium text-teal-700">D{day.day}</div>
+              <div className="rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700">D{day.day}</div>
             </div>
 
             <ol className="mt-4 grid gap-2">
@@ -139,7 +139,7 @@ export function LearningPlanSection({
                     key={step.id}
                     className={cn(
                       "flex gap-3 rounded-md border px-3 py-2.5 transition",
-                      isDone ? "border-teal-200 bg-teal-50" : "border-slate-200 bg-slate-50"
+                      isDone ? "border-blue-200 bg-blue-50" : "border-slate-200 bg-slate-50"
                     )}
                   >
                     <button
@@ -148,7 +148,7 @@ export function LearningPlanSection({
                       onClick={() => toggleStep(step.id)}
                       className={cn(
                         "focus-ring mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition",
-                        isDone ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white text-transparent"
+                        isDone ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-transparent"
                       )}
                     >
                       <Check size={13} />
@@ -158,7 +158,7 @@ export function LearningPlanSection({
                         步骤 {index + 1}
                         {step.type === "deliverable" ? " · 交付物" : ""}
                       </div>
-                      <div className={cn("mt-0.5 text-sm leading-6", isDone ? "font-medium text-teal-900" : "text-slate-700")}>
+                      <div className={cn("mt-0.5 text-sm leading-6", isDone ? "font-medium text-blue-900" : "text-slate-700")}>
                         {step.label}
                       </div>
                     </div>

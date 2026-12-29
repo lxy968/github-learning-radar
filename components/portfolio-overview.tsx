@@ -52,72 +52,56 @@ export function PortfolioOverview({
   const discoveryStep = dataSource === "github" ? "发现近期活跃仓库" : "加载内置演示仓库快照";
 
   return (
-    <Panel className="mx-5 mt-5 overflow-hidden lg:mx-8">
-      <div className="grid gap-6 bg-gradient-to-br from-white via-teal-50/40 to-sky-50/60 p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:p-6">
-        <div>
-          <Badge tone="green">项目说明</Badge>
-          <h2 id="portfolio-overview-title" className="mt-3 text-xl font-semibold tracking-tight text-slate-950">
-            两分钟看懂 GitHub 学习雷达
-          </h2>
-          <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
-            GitHub 项目很多，但“为什么值得学、先复刻什么、每天具体做什么”通常需要自己重新整理。
+    <Panel className="mx-4 mt-4 overflow-hidden sm:mx-5 lg:mx-8">
+      <details className="group">
+        <summary className="focus-ring flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-3 px-4 py-3 text-sm font-medium text-slate-800 hover:bg-slate-50 sm:px-5">
+          <span id="portfolio-overview-title" className="font-semibold">两分钟看懂 GitHub 学习雷达</span>
+          <span className="hidden text-xs font-normal text-slate-500 md:inline">从读懂仓库到完成第一项任务</span>
+          <ArrowRight size={16} className="ml-auto text-blue-700 group-open:rotate-90" aria-hidden="true" />
+        </summary>
+        <div className="border-t border-slate-200 p-4 sm:p-5">
+          <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">
             这个项目把公开仓库转成有依据、有范围、有验收标准和进度记录的学习任务。
           </p>
-
-          <div className="mt-5 rounded-lg border border-teal-100 bg-white/85 p-4">
-            <div className="flex items-center gap-2 text-teal-800">
-              <CheckCircle2 size={17} aria-hidden="true" />
-              <h3 className="text-sm font-semibold">所有人如何在两分钟内体验</h3>
-            </div>
-            <ol className="mt-3 grid gap-2 text-sm leading-6 text-slate-700">
-              <li><strong>1. 看推荐：</strong>从当前{dataSource === "github" ? "今日" : "演示"}推荐中任选一个仓库，先看用途、推荐理由和 Mini 复刻重点。</li>
-              <li><strong>2. 看拆解：</strong>进入项目详情，核对 README、工程信号、评分证据与学习边界。</li>
-              <li><strong>3. 做任务：</strong>线上作品集版已内置完整方案；打开后完成一个步骤并刷新页面，确认匿名进度能够恢复。</li>
-            </ol>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <a href="#today-recommendations" className="focus-ring inline-flex items-center gap-1 rounded-md text-sm font-medium text-teal-700">
-                开始两分钟体验 <ArrowRight size={14} aria-hidden="true" />
-              </a>
-              <Link href="/candidates" className="focus-ring inline-flex items-center gap-1 rounded-md text-sm font-medium text-slate-600">
-                浏览全部候选
-              </Link>
-              <Link href="/history" className="focus-ring inline-flex items-center gap-1 rounded-md text-sm font-medium text-slate-600">
-                查看运行证据
-              </Link>
-            </div>
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <a href="#today-recommendations" className="focus-ring inline-flex min-h-10 items-center gap-2 rounded-md bg-slate-900 px-4 text-sm font-semibold !text-white hover:bg-slate-700">
+              开始两分钟体验 <ArrowRight size={15} aria-hidden="true" />
+            </a>
+            <Link href="/candidates" className="focus-ring rounded-md px-2 py-2 text-sm font-medium text-slate-600">
+              浏览全部候选
+            </Link>
+            <Link href="/history" className="focus-ring rounded-md px-2 py-2 text-sm font-medium text-slate-600">
+              查看运行证据
+            </Link>
           </div>
-        </div>
-
-        <div className="rounded-lg border border-slate-200 bg-white/90 p-4 lg:p-5">
-          <div className="flex items-center gap-2 text-slate-900">
-            <Workflow size={17} className="text-teal-700" aria-hidden="true" />
-            <h3 className="text-sm font-semibold">从发现仓库到形成学习任务</h3>
-          </div>
-          <ol className="mt-4 grid gap-2" aria-label="学习雷达处理流程">
-            {[discoveryStep, ...journeySteps].map((step, index) => (
-              <li key={step} className="flex items-start gap-3 text-sm leading-5 text-slate-700">
-                <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-50 text-xs font-semibold text-teal-700">
-                  {index + 1}
-                </span>
-                <span>{step}</span>
+          <h3 className="mt-5 text-sm font-semibold">所有人如何在两分钟内体验</h3>
+          <ol className="mt-3 grid gap-3 text-sm text-slate-600 md:grid-cols-3">
+            {["看用途和复刻重点，选一个仓库", "打开详情，核对工程信号和评分", "完成一步，刷新确认进度"].map((step, index) => (
+              <li key={step} className="flex gap-2">
+                <span className="font-mono text-blue-700">0{index + 1}</span>{step}
               </li>
             ))}
           </ol>
-          <p className="mt-4 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">
-            模型只负责分析、归纳和教学；抓取、评分、缓存、限流、任务恢复和数据隔离都由代码控制。
-          </p>
         </div>
-      </div>
 
       <details className="border-t border-slate-200 px-5 py-4 lg:px-6">
         <summary className="focus-ring cursor-pointer rounded-sm py-1 text-sm font-semibold text-slate-900">
           查看工程取舍、Token 防护、自部署与验证证据
         </summary>
 
+        <section className="mt-4 border-b border-slate-200 pb-4" aria-labelledby="workflow-title">
+          <h3 id="workflow-title" className="flex items-center gap-2 text-sm font-semibold text-slate-950"><Workflow size={16} />从发现仓库到形成学习任务</h3>
+          <ol className="mt-3 grid gap-2 text-xs leading-5 text-slate-600 sm:grid-cols-3" aria-label="学习雷达处理流程">
+            {[discoveryStep, ...journeySteps].map((step, index) => (
+              <li key={step} className="flex gap-2 border border-slate-200 px-3 py-2"><span className="font-mono text-blue-700">0{index + 1}</span>{step}</li>
+            ))}
+          </ol>
+          <p className="mt-3 text-xs text-slate-500">模型只负责分析、归纳和教学；抓取、评分、缓存、限流、任务恢复和数据隔离都由代码控制。</p>
+        </section>
         <div className="mt-5 grid gap-6 xl:grid-cols-2">
           <section aria-labelledby="engineering-choices-title">
             <div className="flex items-center gap-2">
-              <ShieldCheck size={17} className="text-teal-700" aria-hidden="true" />
+              <ShieldCheck size={17} className="text-blue-700" aria-hidden="true" />
               <h3 id="engineering-choices-title" className="text-sm font-semibold text-slate-950">为什么这样设计</h3>
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -132,7 +116,7 @@ export function PortfolioOverview({
 
           <section aria-labelledby="deployment-modes-title">
             <div className="flex items-center gap-2">
-              <KeyRound size={17} className="text-teal-700" aria-hidden="true" />
+              <KeyRound size={17} className="text-blue-700" aria-hidden="true" />
               <h3 id="deployment-modes-title" className="text-sm font-semibold text-slate-950">如何防止公开访客消耗 DeepSeek Token</h3>
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -153,7 +137,7 @@ export function PortfolioOverview({
 
           <section aria-labelledby="open-source-title">
             <div className="flex items-center gap-2">
-              <GitFork size={17} className="text-teal-700" aria-hidden="true" />
+              <GitFork size={17} className="text-blue-700" aria-hidden="true" />
               <h3 id="open-source-title" className="text-sm font-semibold text-slate-950">开源后如何 Fork、配置自己的 Key 并部署</h3>
             </div>
             <ol className="mt-3 grid gap-2 text-xs leading-5 text-slate-600">
@@ -167,7 +151,7 @@ export function PortfolioOverview({
                   href={repositoryUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="focus-ring inline-flex items-center gap-1 rounded-md text-sm font-medium text-teal-700"
+                  className="focus-ring inline-flex items-center gap-1 rounded-md text-sm font-medium text-blue-700"
                 >
                   在 GitHub 查看开源仓库 <ExternalLink size={14} aria-hidden="true" />
                 </a>
@@ -186,7 +170,7 @@ export function PortfolioOverview({
 
           <section aria-labelledby="verification-title">
             <div className="flex items-center gap-2">
-              <Rocket size={17} className="text-teal-700" aria-hidden="true" />
+              <Rocket size={17} className="text-blue-700" aria-hidden="true" />
               <h3 id="verification-title" className="text-sm font-semibold text-slate-950">已完成的测试、CI、数据库和浏览器证据</h3>
             </div>
             <ul className="mt-3 grid gap-2 text-xs leading-5 text-slate-600 sm:grid-cols-2">
@@ -202,6 +186,7 @@ export function PortfolioOverview({
             </p>
           </section>
         </div>
+      </details>
       </details>
     </Panel>
   );

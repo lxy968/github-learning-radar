@@ -96,7 +96,7 @@ export function PreferenceForm({ initialPreference }: { initialPreference: UserP
                 className={cn(
                   "focus-ring h-10 rounded-md border px-3 text-sm font-medium transition",
                   active
-                    ? "border-teal-700 bg-teal-50 text-teal-800"
+                    ? "border-slate-900 bg-blue-50 text-blue-800"
                     : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                 )}
               >
@@ -136,7 +136,7 @@ export function PreferenceForm({ initialPreference }: { initialPreference: UserP
                 onClick={() => setPreference({ ...preference, level: item.value })}
                 className={cn(
                   "focus-ring h-9 rounded-md text-sm font-medium text-slate-600 transition",
-                  preference.level === item.value && "bg-white text-teal-700 shadow-sm"
+                  preference.level === item.value && "bg-white text-blue-700 shadow-sm"
                 )}
               >
                 {item.label}
@@ -156,7 +156,7 @@ export function PreferenceForm({ initialPreference }: { initialPreference: UserP
                 className={cn(
                   "focus-ring h-10 rounded-md border px-3 text-sm font-medium transition",
                   preference.goal === item.value
-                    ? "border-teal-700 bg-teal-50 text-teal-800"
+                    ? "border-slate-900 bg-blue-50 text-blue-800"
                     : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                 )}
               >

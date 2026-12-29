@@ -25,7 +25,7 @@ export function AnonymousDataControls() {
   return (
     <section className="mt-5 rounded-lg border border-slate-200 bg-white p-5">
       <div className="flex items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-teal-50 text-teal-700">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-700">
           <ShieldCheck size={18} />
         </div>
         <div>
