@@ -12,6 +12,16 @@ GitHub 学习雷达会发现值得学习或复刻的开源项目，结合可解�
 
 当前版本：`v0.1.0` Release Candidate。仓库已经公开，在线作品集运行在 Vercel Hobby + Neon Free 上。
 
+## 从推荐到下一步
+
+![推荐页与项目拆解](docs/images/radar-1440.png)
+
+打开首个推荐仓库，选择 7 天方案，完成第一步。回到首页或收藏页，点击「继续学习」即可回到 7 天方案，查看进度、下一项任务和可复制的示例代码。已完成的步骤可随时展开回看。
+
+![学习方案与代码示例](docs/images/study-1440.png)
+
+[手机首屏](docs/images/radar-390.png) · [手机回访](docs/images/resume-390.png) · [本地验收说明](docs/QA.md)
+
 ## 它解决什么问题
 
 | 常见问题 | GitHub 学习雷达的做法 |
@@ -68,7 +78,7 @@ flowchart LR
 
 ## 本地快速运行
 
-要求 Node.js 22+ 和 pnpm 11。
+要求 Node.js 22+ 和 pnpm 11。使用源码包时，解压后直接进入项目目录，跳过下方的克隆步骤。若要复现上面的本地演示，先设置环境变量 `APP_DEPLOYMENT_MODE=showcase`，无需配置模型密钥。截图来自本地运行的源码，在线演示的内容可能不同。
 
 ```bash
 git clone https://github.com/lxy968/github-learning-radar.git
