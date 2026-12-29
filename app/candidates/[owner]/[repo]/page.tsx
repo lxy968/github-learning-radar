@@ -51,7 +51,7 @@ export default async function CandidateDetailPage({
               href={candidate.url}
               target="_blank"
               rel="noreferrer"
-              className="focus-ring inline-flex h-9 items-center gap-2 rounded-md bg-teal-700 px-3 text-sm font-medium text-white hover:bg-teal-800"
+              className="focus-ring inline-flex h-9 items-center gap-2 rounded-md bg-slate-900 px-3 text-sm font-medium text-white hover:bg-slate-700"
             >
               <ArrowUpRight size={15} aria-hidden="true" /> GitHub
             </a>
@@ -120,7 +120,7 @@ export default async function CandidateDetailPage({
             )}
             <Link
               href={`/projects/${encodeURIComponent(candidate.owner)}/${encodeURIComponent(candidate.name)}/learning-plan`}
-              className="focus-ring mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-md bg-teal-700 px-3 text-sm font-semibold text-white hover:bg-teal-800"
+              className="focus-ring mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-md bg-slate-900 px-3 text-sm font-semibold text-white hover:bg-slate-700"
             >
               {showcaseMode ? "查看预置学习方案" : "生成具体学习方案"} <ArrowRight size={15} aria-hidden="true" />
             </Link>
@@ -150,7 +150,7 @@ function SignalList({ title, items, empty }: { title: string; items: string[]; e
 function Metric({ icon: Icon, label, value }: { icon: typeof Star; label: string; value: string }) {
   return (
     <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
-      <Icon size={16} className="text-teal-700" aria-hidden="true" />
+      <Icon size={16} className="text-blue-700" aria-hidden="true" />
       <div className="mt-2 text-lg font-semibold text-slate-950">{value}</div>
       <div className="text-xs text-slate-500">{label}</div>
     </div>
