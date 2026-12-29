@@ -1,7 +1,8 @@
+import { getStudyResumes } from "@/lib/resume-study";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Clock3, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock3, ChartNoAxesColumn } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
-import { PageHeader } from "@/components/page-header";
+
 import { normalizePublicRepositoryUrl, PortfolioOverview } from "@/components/portfolio-overview";
 import { RadarRefreshButton } from "@/components/radar-refresh-button";
 import { RecommendationCard } from "@/components/recommendation-card";
@@ -30,6 +31,7 @@ export default async function HomePage() {
   const recommendations = await getCurrentRecommendations(preference);
   const detailedPlans = await listCurrentDetailedStudyPlans(recommendations, preference);
   const stats = getRadarStats(recommendations);
+  const resumes = await getStudyResumes(userId, detailedPlans);
   const planRepoIds = new Set(detailedPlans.map((plan) => plan.repoId));
   const refreshSchedule = getRefreshScheduleDecision(latestRun, publicRadarPreference.refreshInterval);
   const publicRepositoryUrl = normalizePublicRepositoryUrl(process.env.PUBLIC_REPOSITORY_URL);
@@ -39,23 +41,22 @@ export default async function HomePage() {
 
   return (
     <AppShell>
-      <PageHeader
-        eyebrow={isSeedSnapshot ? "内置演示快照" : `运行记录 · ${latestRun?.date}`}
-        title={isSeedSnapshot ? "GitHub 学习雷达演示推荐" : "今日 GitHub 学习雷达"}
-        description={isSeedSnapshot
-          ? "当前是用于体验流程的内置种子快照，不代表当天热度。先看清项目做什么，再进入详情拆学习路线。"
-          : "把近期 GitHub 候选仓库压缩成可学习、可复刻、可行动的项目列表。先看清项目做什么，再决定要不要进入详情拆学习路线。"}
-        actions={
-          <>
-            <Badge tone={isSeedSnapshot ? "amber" : "green"}>
-              {isSeedSnapshot
-                ? "演示种子快照"
-                : `${formatRunSource(latestRun?.source ?? "seed")} · ${formatRunStatus(latestRun?.status ?? "failed")}`}
-            </Badge>
-            {deploymentMode === "full" && process.env.NODE_ENV !== "production" ? <RadarRefreshButton /> : null}
-          </>
-        }
-      />
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-5 lg:px-8 lg:py-6">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
+            {isSeedSnapshot ? "推荐项目" : "今日推荐"}
+          </h1>
+          <p className="mt-2 text-sm leading-5 text-slate-600">
+            {isSeedSnapshot ? "内置演示快照，数据不代表当天热度。" : `更新于 ${latestRun?.date} · 按你的兴趣排序`}
+          </p>
+        </div>
+        <div className="flex items-center gap-4 text-sm font-medium">
+          <Link href="/candidates" className="focus-ring inline-flex min-h-9 items-center gap-2 rounded-md border border-slate-200 px-3 hover:bg-slate-50">
+            浏览全部候选 <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+          {deploymentMode === "full" && process.env.NODE_ENV !== "production" ? <RadarRefreshButton /> : null}
+        </div>
+      </header>
 
       <PortfolioOverview
         dataSource={radarSource}
@@ -63,18 +64,23 @@ export default async function HomePage() {
         repositoryPublished={repositoryPublished}
       />
 
-      <div className="grid gap-5 px-5 py-5 lg:grid-cols-[1fr_320px] lg:px-8">
+      <div className="grid gap-5 px-4 py-4 sm:px-5 xl:grid-cols-[minmax(0,1fr)_280px] lg:px-8">
         <section
           id="today-recommendations"
           aria-label={isSeedSnapshot ? "演示推荐项目" : "今日推荐项目"}
           tabIndex={-1}
-          className="grid scroll-mt-4 gap-4 focus:outline-none"
+          className="grid min-w-0 content-start scroll-mt-20 lg:scroll-mt-4 gap-4 focus:outline-none"
         >
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-slate-900">按雷达分排序</h2>
+            <span className="font-mono text-xs tabular-nums text-slate-500">{stats.projectCount} 个仓库</span>
+          </div>
           {recommendations.map((item) => (
             <RecommendationCard
               key={item.repo.id}
               item={item}
-              hasStudyPlan={planRepoIds.has(item.repo.id)}
+              resume={resumes.get(item.repo.id)}
+              previewOnly={deploymentMode === "showcase" && !planRepoIds.has(item.repo.id)}
               rankingLabel={isSeedSnapshot ? "演示" : "今日"}
             />
           ))}
@@ -82,8 +88,8 @@ export default async function HomePage() {
 
         <aside className="grid content-start gap-4">
           <Panel className="p-5">
-            <div className="flex items-center gap-2 text-teal-700">
-              <Sparkles size={16} aria-hidden="true" />
+            <div className="flex items-center gap-2 text-blue-700">
+              <ChartNoAxesColumn size={16} aria-hidden="true" />
               <h2 className="text-sm font-semibold text-slate-950">
                 {isSeedSnapshot ? "演示推荐" : "今日推荐"}
               </h2>
@@ -94,7 +100,7 @@ export default async function HomePage() {
               <CompactStat label="主方向" value={formatCategory(stats.topCategory)} />
             </div>
             <p className="mt-3 text-xs leading-5 text-slate-500">
-              已按你的兴趣重新排序 · 周新增 {formatNumber(stats.totalWeeklyStars)} stars
+              周新增 {formatNumber(stats.totalWeeklyStars)} stars
             </p>
           </Panel>
 
@@ -143,7 +149,7 @@ export default async function HomePage() {
               </div>
             </details>
 
-            <Link href="/settings" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-teal-700">
+            <Link href="/settings" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-blue-700">
               调整兴趣偏好 <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </Panel>
@@ -155,7 +161,7 @@ export default async function HomePage() {
 
 function CompactStat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-md bg-slate-50 px-2 py-3">
+    <div className="border-r border-slate-200 px-1 py-2 last:border-0">
       <div className="text-base font-semibold text-slate-950">{value}</div>
       <div className="text-xs text-slate-500">{label}</div>
     </div>
